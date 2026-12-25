@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}Saved searches — Tanstar Rentals{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap">
+  <h1>Saved searches</h1>
+  <p>Save your rental criteria and receive an in-app alert when a new matching listing becomes available.</p>
+  {% if owner %}
+  <section class="flow-panel">
+    <h2>Save a search</h2>
+    {% if error %}<p class="errors">{{ error }}</p>{% endif %}
+    <form method="post" class="application">
+      <label>Area or keyword <input name="keyword" maxlength="100" placeholder="e.g. Senga"></label>
+      <label>Room type <select name="room_type"><option value="">Any type</option>
+        {% for type in room_types %}<option>{{ type }}</option>{% endfor %}</select></label>
+      <label>Maximum monthly rent (USD) <input name="max_price" type="number" min="1" max="9999999" placeholder="Any price"></label>
+      <label><input type="checkbox" name="alerts" checked> Alert me about new matches</label>
+      <button>Save search</button>
+    </form>
+  </section>
+  {% for search, rooms in searches %}
+  <section class="flow-panel">
+    <h2>{{ search.keyword or 'Any area' }} · {{ search.room_type or 'Any type' }}</h2>
+    <p>{{ ('Up to $' ~ search.max_price ~ ' per month') if search.max_price else 'Any price' }} · Alerts {{ 'on' if search.alerts else 'off' }}</p>
+    <div class="workspace-actions">
+      <form method="post" action="{{ url_for('update_saved_search', sid=search.id) }}"><button class="btn-outline" name="action" value="toggle">Turn alerts {{ 'off' if search.alerts else 'on' }}</button></form>
+      <form method="post" action="{{ url_for('update_saved_search', sid=search.id) }}"><button class="btn-outline" name="action" value="delete">Delete search</button></form>
+    </div>
+    <details><summary>Current matches ({{ rooms|length }})</summary>
+      {% for room in rooms %}<div class="app-row"><a href="{{ url_for('room_detail', room_id=room.id) }}">{{ room.title }}</a><span>{{ room.city }} · ${{ room.price }}/month</span></div>
+      {% else %}<p>No current matches.</p>{% endfor %}
+    </details>
+  </section>
+  {% else %}<p class="muted">You have no saved searches yet.</p>{% endfor %}
+  {% else %}
+  <section class="flow-panel"><p>To save searches, first submit a room request to create a profile in this browser, or sign in as a landlord.</p>
+    <div class="workspace-actions"><a class="btn-outline" href="{{ url_for('request_a_room') }}">Request a room</a><a class="btn-outline" href="{{ url_for('landlord_login') }}">Landlord login</a></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

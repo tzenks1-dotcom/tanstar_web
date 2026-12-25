@@ -4,6 +4,7 @@
 <a class="btn-outline" href="{{ url_for('rental_centre') }}">Rental centre</a>
 <a class="btn-outline" href="{{ url_for('suite_preferences') }}">{{ tr('Preferences') }}</a>
 <a class="btn-outline" href="{{ url_for('recent_page') }}">{{ tr('Recently viewed') }}</a>
+<a class="btn-outline" href="{{ url_for('saved_searches') }}">Saved searches & alerts</a>
 <a class="btn-outline" href="{{ url_for('compare') }}">{{ tr('Compare properties') }}</a>
 {% if who %}<a class="btn-outline" href="{{ url_for('support') }}">{{ tr('Support & disputes') }}</a>{% endif %}
 {% if who and who.startswith('l:') %}<a class="btn-outline" href="{{ url_for('plans') }}">{{ tr('Landlord plans') }}</a>{% endif %}

@@ -2,6 +2,7 @@
 {% block mainclass %}content-pad{% endblock %}
 {% block content %}
 <div class="flow-wrap"><h1>{{ tr("Notifications") }}</h1>
+<p><a class="btn-outline" href="{{ url_for('saved_searches') }}">Saved searches & alerts</a></p>
 <form method="post" action="{{ url_for('read_notifications') }}"><button class="btn-outline">{{ tr("Mark all read") }}</button></form>
 <div class="flow-panel">
 {% for n in notices %}

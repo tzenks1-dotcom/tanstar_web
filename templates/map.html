@@ -25,6 +25,7 @@
     <label><input type="checkbox" id="filter-student"> {{ tr("Student") }}</label>
     <a class="btn-outline" id="compare-link" href="{{ url_for('compare') }}">{{ tr("Compare selected") }}</a>
     <a class="btn-outline" href="{{ url_for('recent_page') }}">{{ tr('Recently viewed') }}</a>
+    <a class="btn-outline" href="{{ url_for('saved_searches') }}">Saved searches & alerts</a>
     <label for="near-landmark">{{ tr("Near a landmark") }}</label>
     <select id="near-landmark">
       <option value="">{{ tr("Anywhere") }}</option>
