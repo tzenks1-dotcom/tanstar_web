@@ -11,6 +11,7 @@ def main():
     commands = [
         [sys.executable, "-m", "flask", "--app", "app", "reminder-worker"],
         [sys.executable, "-m", "flask", "--app", "app", "connected-worker"],
+        [sys.executable, "-m", "flask", "--app", "app", "search-alerts-worker"],
         [sys.executable, "-m", "gunicorn", "--worker-class", "gthread", "--threads", "100",
          "-w", "1", "--bind", "0.0.0.0:" + port, "app:app"],
     ]

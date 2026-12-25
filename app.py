@@ -322,6 +322,7 @@ def init_db():
     init_suite_db(db)
     init_connected_db(db)
     init_growth_db(db)
+    init_search_db(db)
     db.commit()
     db.close()
 
@@ -915,6 +916,7 @@ from rental_growth import init_growth_db, register_growth, record_listing_view
 from marketplace import init_market_db, register_marketplace, add_notice, whatsapp_number
 from property_photos import init_photo_db, prepare_photos, add_photos, room_photos, register_photo_routes
 from rental_flow import init_flow_db, register_rental_flow
+from search_alerts import init_search_db, register_search_alerts, refresh_search_alerts
 
 register_rental_flow(app, get_db, current_landlord, socketio)
 register_photo_routes(app, get_db, current_landlord, login_required)
@@ -922,6 +924,7 @@ register_marketplace(app, get_db, current_landlord, login_required)
 register_suite(app, get_db, current_landlord, login_required)
 register_connected(app, get_db, current_landlord)
 register_growth(app, get_db, current_landlord)
+register_search_alerts(app, get_db, current_landlord, ROOM_TYPES)
 
 
 if __name__ == "__main__":
@@ -933,6 +936,7 @@ if __name__ == "__main__":
             try:
                 with app.app_context():
                     app.extensions["suite_reminder_tick"]()
+                    refresh_search_alerts(get_db())
             except Exception:
                 app.logger.exception("Could not generate rent reminders")
             sleep(3600)

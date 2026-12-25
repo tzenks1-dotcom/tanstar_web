@@ -6,6 +6,13 @@ x-connected-env: &connected-env
   TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
   TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
 services:
+  search-alerts:
+    build: .
+    command: ["python", "-m", "flask", "--app", "app", "search-alerts-worker"]
+    volumes:
+      - rental-data:/data
+    depends_on:
+      - web
   web:
     environment: *connected-env
     build: .
