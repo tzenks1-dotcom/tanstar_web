@@ -1,0 +1,32 @@
+x-connected-env: &connected-env
+  TANSTAR_PUBLIC_URL: ${TANSTAR_PUBLIC_URL:-}
+  PAYNOW_INTEGRATION_ID: ${PAYNOW_INTEGRATION_ID:-}
+  PAYNOW_INTEGRATION_KEY: ${PAYNOW_INTEGRATION_KEY:-}
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+  TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+  TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+services:
+  web:
+    environment: *connected-env
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - rental-data:/data
+  reminders:
+    build: .
+    command: ["python", "-m", "flask", "--app", "app", "reminder-worker"]
+    volumes:
+      - rental-data:/data
+    depends_on:
+      - web
+  connected:
+    build: .
+    environment: *connected-env
+    command: ["python", "-m", "flask", "--app", "app", "connected-worker"]
+    volumes:
+      - rental-data:/data
+    depends_on:
+      - web
+volumes:
+  rental-data:

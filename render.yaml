@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tanstar-rentals
+    runtime: docker
+    plan: starter
+    dockerCommand: python hosted_runner.py
+    disk:
+      name: rental-data
+      mountPath: /data
+      sizeGB: 1
