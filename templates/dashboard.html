@@ -2,14 +2,13 @@
 {% block title %}Landlord dashboard — TanstarSafeHousing{% endblock %}
 {% block mainclass %}content-pad{% endblock %}
 {% block content %}
-  <h2>Landlord dashboard</h2>
-  <p class="note-box">Logged in as {{ landlord.name }}. This shows only your own listings and the
-    applications they've received — "Mark verified" is a self-service demo toggle here; in a real
-    deployment, verification would need an independent reviewer to check documents first, not the
-    listing owner themselves.</p>
+  <h2>{{ tr("Landlord dashboard") }}</h2>
+  <p><a class="btn-outline sage" href="{{ url_for('negotiations') }}">{{ tr("Manage negotiations →") }}</a></p>
+  <p class="note-box">{{ tr("Manage your listings, applications and tenancy records.") }}</p>
+  <p><a class="btn-outline" href="{{ url_for('landlord_contact') }}">{{ tr("WhatsApp contact") }}</a> <a class="btn-outline" href="{{ url_for('market_workspace') }}">{{ tr("Income & tenancies") }}</a></p>
 
   {% if not grouped %}
-    <p class="muted">You haven't listed any rooms yet — <a href="{{ url_for('list_a_room') }}">list a room</a> to see it here.</p>
+    <p class="muted">{{ tr("You haven't listed any rooms yet —") }} <a href="{{ url_for('list_a_room') }}">list a room</a> to see it here.</p>
   {% endif %}
 
   {% for g in grouped %}
@@ -17,16 +16,19 @@
       <div class="dash-head">
         <h3>{{ g.room_title }} <span>· {{ g.room_city }}</span></h3>
         {% if g.verified %}
-          <span class="badge">✓ Verified</span>
+          <span class="badge">{{ tr("✓ Verified") }}</span>
         {% else %}
-          <span class="status-pill status-Submitted">Unverified</span>
+          <span class="status-pill status-Submitted">{{ tr("Unverified") }}</span>
         {% endif %}
-        <form method="post" action="{{ url_for('toggle_verified', room_id=g.room_id) }}">
-          <button type="submit" class="btn-outline sage">{{ 'Unmark verified' if g.verified else 'Mark verified' }}</button>
+        <a class="btn-outline" href="{{ url_for('manage_photos', room_id=g.room_id) }}">{{ tr("Manage photos") }}</a>
+        <a class="btn-outline" href="{{ url_for('listing_options', room_id=g.room_id) }}">{{ tr("Property features") }}</a>
+        {% if not g.verified %}<form method="post" action="{{ url_for('request_verification', room_id=g.room_id) }}"><button class="btn-outline">{{ tr("Request verification") }}</button></form>{% endif %}
+        <form method="post" action="{{ url_for('room_availability', room_id=g.room_id) }}" class="status-form">
+          <select name="state">{% for state in ['Available','Reserved','Occupied'] %}<option {{ 'selected' if room_state(g.room_id) == state else '' }}>{{ state }}</option>{% endfor %}</select><button>{{ tr("Save status") }}</button>
         </form>
       </div>
       {% if not g.apps %}
-        <p class="muted" style="font-size:13.5px;">No applications for this listing yet.</p>
+        <p class="muted" style="font-size:13.5px;">{{ tr("No applications for this listing yet.") }}</p>
       {% endif %}
       {% for a in g.apps %}
         <div class="app-row">
@@ -36,14 +38,15 @@
             {% if a.message %}<div class="note">"{{ a.message }}"</div>{% endif %}
           </div>
           <div class="status-form">
-            <span class="status-pill status-{{ a.status.replace(' ', '-') }}">{{ a.status }}</span>
+            <a class="btn-outline" href="{{ url_for('market_chat', kind='application', item_id=a.id) }}">{{ tr("Chat") }}</a>
+            <span class="status-pill status-{{ a.status.replace(' ', '-') }}">{{ tr(a.status) }}</span>
             <form method="post" action="{{ url_for('update_status', app_id=a.id) }}" class="status-form">
               <select name="status">
                 {% for s in statuses %}
                   <option value="{{ s }}" {{ 'selected' if s == a.status else '' }}>{{ s }}</option>
                 {% endfor %}
               </select>
-              <button type="submit">Update</button>
+              <button type="submit">{{ tr("Update") }}</button>
             </form>
           </div>
         </div>

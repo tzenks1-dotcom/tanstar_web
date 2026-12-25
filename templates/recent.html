@@ -1,0 +1,11 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Recently viewed') }}</h1><div id="recent-list" class="flow-panel"></div>
+<a class="btn-outline" href="{{ url_for('browse') }}">{{ tr("Explore") }}</a></div>
+<script>
+(async()=>{const root=document.getElementById('recent-list');let ids=[];
+try{ids=JSON.parse(localStorage.getItem('tanstar-recent')||'[]')}catch(_){}
+if(!ids.length){root.textContent='No recent properties.';return}
+try{const rows=await (await fetch('/api/rooms')).json();ids.forEach(id=>{const r=rows.find(x=>x.id===id);if(!r)return;
+const a=document.createElement('a');a.className='app-row';a.href='/room/'+encodeURIComponent(id);a.textContent=r.title+' · US$'+r.price+'/mo';root.append(a)})}catch(_){root.textContent='Could not load recent properties.'}
+})();
+</script>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr("Property features") }}</h1><p>{{ room.title }}</p>
+<form class="application flow-panel" method="post">
+{% for key,label in [('furnished','Furnished'),('water','Reliable water supply'),('electricity','Electricity available'),('student','Student accommodation')] %}
+<label><input type="checkbox" name="{{ key }}" {{ 'checked' if details and details[key] else '' }}> {{ label }}</label>
+{% endfor %}<button>{{ tr("Save features") }}</button></form></div>{% endblock %}

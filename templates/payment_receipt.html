@@ -1,0 +1,5 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap flow-panel"><h1>{{ tr("Rent receipt") }}</h1><p>{{ a.title }}</p>
+<p>Period {{ p.period }}</p><p class="flow-price">US${{ money(p.amount) }}</p>
+<p>Paid on {{ p.paid_on }} · {{ p.method }}</p><p>Reference {{ p.reference }}</p><p class="muted">Manually recorded receipt · {{ p.id }}</p>
+<button class="btn-outline" onclick="window.print()">{{ tr("Print receipt") }}</button></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Support & disputes') }}</h1>
+<div class="flow-panel"><form class="application" method="post">
+<label>{{ tr("Request type") }}<select name="kind"><option value="Support">{{ tr("Support") }}</option><option value="Dispute">{{ tr("Dispute") }}</option></select></label>
+<label>{{ tr("Subject") }}<input name="subject" required></label><label>{{ tr("Details") }}<textarea name="body" required></textarea></label>
+<button>{{ tr("Open ticket") }}</button></form></div><div class="flow-panel"><h2>{{ tr("Your tickets") }}</h2>
+{% for t in tickets %}<p><a href="{{ url_for('ticket',tid=t.id) }}">{{ t.subject }}</a> · {{ tr(t.status) }}</p>{% else %}<p class="muted">{{ tr("No tickets yet.") }}</p>{% endfor %}</div></div>{% endblock %}

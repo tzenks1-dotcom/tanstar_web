@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tenancy agreement</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:20px}dt{font-weight:bold}dd{margin:0 0 12px}p{white-space:pre-wrap}</style></head><body>
+<h1>Tenancy agreement</h1><p>Tanstar Rentals · Record {{ agreement.id }}</p>
+<dl><dt>Property</dt><dd>{{ agreement.title }}</dd><dt>Landlord</dt><dd>{{ agreement.landlord_name }}</dd>
+<dt>Renter</dt><dd>{{ agreement.renter_name }}</dd><dt>Move-in date</dt><dd>{{ terms.move_in }}</dd>
+<dt>Monthly rent</dt><dd>US${{ terms.rent }}</dd><dt>Deposit</dt><dd>US${{ terms.deposit }}</dd></dl>
+<h2>Agreed terms</h2><p>{{ terms.terms }}</p>
+<p>Terms confirmed by both parties in Tanstar Rentals.</p>
+<p>Last updated {{ terms.updated_at }}</p><p>This document records the terms entered in Tanstar Rentals. Review before signing or relying on it.</p>
+</body></html>

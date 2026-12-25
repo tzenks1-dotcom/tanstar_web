@@ -1,0 +1,59 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap growth">
+<div class="eyebrow dark-eyebrow">Tanstar Rentals</div><h1>Rental centre</h1>
+{% if not who %}<p>Open your landlord workspace or submit a rental request to see your activity.</p>
+<a class="btn-outline" href="{{ url_for('landlord_login') }}">Landlord login</a>
+<a class="btn-outline" href="{{ url_for('request_a_room') }}">Request a room</a>
+{% elif who.startswith('l:') %}
+<div class="growth-stats">
+{% for label,value in [('Listing views',metrics.views),('Offers',metrics.offers),('Occupied listings',metrics.occupied|string ~ ' / ' ~ metrics.listings|string)] %}
+<div class="flow-panel"><small>{{ label }}</small><strong>{{ value }}</strong></div>{% endfor %}
+</div>
+<section class="flow-panel"><h2>Availability calendar</h2>
+{% for r in rooms %}<div class="app-row"><div><strong>{{ r.title }}</strong><div class="sub">{{ r.availability_state }} · {{ r.views }} views · {{ r.offers }} offers</div></div>
+<a class="btn-outline" href="{{ url_for('manage_availability', room_id=r.id) }}">Manage dates</a></div>
+{% else %}<p>No listings yet.</p>{% endfor %}</section>
+<section class="flow-panel"><h2>Settlement records</h2>
+<p>Confirmed online rent recorded · US${{ money(metrics.online_total) }}</p>
+<p>External settlements recorded · US${{ money(metrics.settled) }}</p>
+<p class="muted">Record payouts received from your payment provider. This form does not transfer money.</p>
+<form class="application" method="post" action="{{ url_for('record_settlement') }}">
+<label>Amount (US$)<input name="amount" type="number" min=".01" step=".01" required></label>
+<label>Paid on<input name="paid_on" type="date" required></label>
+<label>Provider reference<input name="reference" maxlength="160" required></label>
+<button>Record external settlement</button></form>
+{% for s in settlements %}<p>{{ s.paid_on }} · US${{ money(s.amount) }} · {{ s.reference }}</p>{% endfor %}
+</section>
+{% else %}
+<section class="flow-panel"><h2>Rental history</h2><p>Choose which confirmed tenancies to include in your personal history. Choices are private to this view.</p>
+{% for h in history %}<div class="app-row"><div><strong>{{ h.title }}</strong><div class="sub">{{ h.move_in }} · {{ h.state }}</div></div>
+<form method="post" action="{{ url_for('history_choice',aid=h.id) }}">
+<input type="hidden" name="include" value="{{ 0 if h.included else 1 }}">
+<button>{{ 'Remove from history' if h.included else 'Include in history' }}</button></form></div>
+{% else %}<p>No confirmed tenancies yet.</p>{% endfor %}
+<h3>Selected history</h3>
+{% for h in included %}<p>{{ h.title }} · {{ h.move_in }} · {{ h.state }}</p>
+{% else %}<p>No tenancies selected.</p>{% endfor %}</section>
+{% endif %}
+{% if who %}
+<section class="flow-panel"><h2>Viewing calendar</h2>
+<div class="workspace-actions">
+<a class="btn-outline" href="{{ url_for('rental_centre',month=calendar.previous) }}">Previous month</a>
+<strong>{{ calendar.label }}</strong>
+<a class="btn-outline" href="{{ url_for('rental_centre',month=calendar.following) }}">Next month</a></div>
+<div class="rental-calendar">
+{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div class="calendar-heading">{{ d }}</div>{% endfor %}
+{% for week in calendar.weeks %}{% for day in week %}
+<div class="calendar-day">{% if day %}<strong>{{ day.day }}</strong>
+{% for event in day.events %}<a href="{{ url_for('negotiation',offer_id=event.offer_id) }}" title="{{ event.title }}">● {{ event.viewing_at[11:16] }} <span>{{ event.title }}</span></a>{% endfor %}
+{% endif %}</div>{% endfor %}{% endfor %}</div>
+{% for v in viewings %}<div class="app-row"><div><strong>{{ v.title }}</strong>
+<div class="sub">{{ v.viewing_at|replace('T',' ') }} · {{ v.status }}{% if v.renter_name %} · {{ v.renter_name }}{% endif %}</div></div>
+<a class="btn-outline" href="{{ url_for('negotiation',offer_id=v.offer_id) }}">Open viewing</a></div>
+{% else %}<p>No viewings scheduled.</p>{% endfor %}</section>
+<div class="workspace-actions"><a class="btn-outline" href="{{ url_for('support') }}">Support & disputes</a>
+{% if is_reviewer %}<a class="btn-outline" href="{{ url_for('property_review_desk') }}">Property review desk</a>{% endif %}
+{% if is_admin %}<a class="btn-outline" href="{{ url_for('platform_admin') }}">Platform administration</a>
+<a class="btn-outline" href="{{ url_for('support_queue') }}">Admin support queue</a>{% endif %}
+<a class="btn-outline" href="{{ url_for('suite_home') }}">Rental tools</a></div>
+{% endif %}</div>{% endblock %}

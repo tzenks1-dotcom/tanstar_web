@@ -1,0 +1,65 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap">
+<div class="eyebrow dark-eyebrow">{{ tr('Rental management') }}</div><h1>{{ a.title }}</h1>
+{% if error %}<p class="errors">{{ tr(error) }}</p>{% endif %}
+<a class="btn-outline" href="{{ url_for('lease_document',aid=a.id) }}">Download agreed lease</a>
+<div class="flow-panel"><h2>{{ tr('Rent schedule') }}</h2><p class="muted">{{ tr("Bills follow the confirmed move-in day. Online payments appear after confirmation.") }}</p>
+{% for b in bills %}<div class="app-row"><div><strong>{{ b.period }} · due {{ b.due_on }}</strong>
+<div class="sub">US${{ money(b.paid) }} paid · US${{ money(b.amount-b.paid) }} outstanding</div></div>
+{% set online = online_for_bill(b.id) %}
+{% if online %}<div class="sub">Online payment · {{ online.status }}</div>
+{% if online.status == 'Pending' and who.startswith('r:') %}
+{% if online.instructions %}<p>{{ online.instructions }}</p>{% endif %}
+<form method="post" action="{{ url_for('connected_check', payment_id=online.id) }}"><button>Check payment status</button></form>
+{% endif %}{% endif %}
+{% if who.startswith('r:') and b.amount>b.paid and online_payments_enabled and (not online or online.status in ['Paid', 'Cancelled']) %}
+<form class="status-form" method="post" action="{{ url_for('connected_pay', bill_id=b.id) }}">
+<input name="phone" type="tel" placeholder="EcoCash number (077...)" required>
+<button>Pay outstanding balance with EcoCash</button></form>
+{% endif %}
+{% if who.startswith('l:') and b.amount>b.paid %}
+<form method="post" class="status-form"><input type="hidden" name="bill_id" value="{{ b.id }}">
+<input type="number" name="amount" min="0.01" step="0.01" required placeholder="Amount">
+<input type="date" name="paid_on" required><select name="method"><option value="EcoCash">{{ tr("EcoCash") }}</option><option value="Bank">{{ tr("Bank") }}</option><option value="Cash">{{ tr("Cash") }}</option><option value="Other">{{ tr("Other") }}</option></select><input name="reference" placeholder="{{ tr("Reference") }}">
+<button name="action" value="bill_payment">{{ tr("Record payment") }}</button></form>{% endif %}</div>
+{% else %}<p class="muted">{{ tr("Confirm tenancy terms and record move-in to generate bills.") }}</p>{% endfor %}
+{% for p in payments %}<p><a href="{{ url_for('payment_receipt',payment_id=p.id) }}">{{ tr("Receipt") }}</a> · {{ p.period }} · US${{ money(p.amount) }} · {{ p.paid_on }}</p>{% endfor %}
+</div>
+<details class="flow-panel" open><summary>{{ tr('Maintenance requests') }}</summary>
+{% for m in maintenance %}<div class="app-row"><div><strong>{{ m.title }} · {{ tr(m.status) }}</strong><p>{{ m.body }}</p>
+<div class="photo-previews">{% for f in photos(m.photos) %}<img src="{{ url_for('property_photo',filename=f) }}" alt="Maintenance photo">{% endfor %}</div></div>
+{% if who.startswith('l:') %}<form method="post"><input type="hidden" name="id" value="{{ m.id }}"><select name="status">{% for s in ['Open','In progress','Resolved'] %}<option>{{ s }}</option>{% endfor %}</select><button name="action" value="maintenance_status">{{ tr("Update") }}</button></form>{% endif %}</div>
+{% else %}<p class="muted">{{ tr("No maintenance requests.") }}</p>{% endfor %}
+<form class="application" method="post" enctype="multipart/form-data">
+<label>{{ tr("Issue title") }}<input name="title" required></label><label>{{ tr("Details") }}<textarea name="body" required></textarea></label>
+<label>{{ tr("Photos (up to 3)") }}<input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label>
+<button name="action" value="maintenance">{{ tr("Report issue") }}</button></form></details>
+<details class="flow-panel"><summary>{{ tr('Property inspections') }}</summary>
+{% for i in inspections %}<p><strong>{{ i.kind }}</strong> · {{ i.created_at }} · {{ i.notes }}</p>
+<div class="photo-previews">{% for f in photos(i.photos) %}<img src="{{ url_for('property_photo',filename=f) }}" alt="Inspection photo">{% endfor %}</div>{% endfor %}
+<form class="application" method="post" enctype="multipart/form-data">
+<label>{{ tr("Inspection type") }}<select name="kind"><option value="Move-in">{{ tr("Move-in") }}</option><option value="Routine">{{ tr("Routine") }}</option><option value="Move-out">{{ tr("Move-out") }}</option></select></label>
+<label>{{ tr("Condition notes") }}<textarea name="notes" required></textarea></label>
+<label>{{ tr("Photos") }}<input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"></label>
+<button name="action" value="inspection">{{ tr("Record inspection") }}</button></form></details>
+<details class="flow-panel"><summary>{{ tr('Lease renewals') }}</summary>
+{% for r in renewals %}<div class="app-row"><p>Until {{ r.end_date }} · US${{ money(r.rent_cents) }}/mo · {{ 'Confirmed' if r.confirmed_by else 'Proposed' }}</p>
+{% if not r.confirmed_by and r.proposed_by != who %}<form method="post"><input type="hidden" name="id" value="{{ r.id }}"><button name="action" value="confirm_renewal">{{ tr("Confirm") }}</button></form>{% endif %}</div>{% endfor %}
+<form class="application" method="post"><label>{{ tr("New end date") }}<input type="date" name="end_date" required></label>
+<label>{{ tr("Monthly rent (US$)") }}<input type="number" name="rent" step=".01" min=".01" required></label>
+<button name="action" value="renew">{{ tr("Propose renewal") }}</button></form></details>
+<details class="flow-panel"><summary>{{ tr('Move-out & deposit') }}</summary>
+{% if moveout %}<p>{{ moveout.status }} · {{ moveout.moved_on }} · Deposit US${{ money(moveout.deposit_cents) }} · Refund US${{ money(moveout.refund_cents) }}</p><p>{{ moveout.notes }}</p>
+{% if who.startswith('l:') and moveout.status == 'Proposed' %}<form method="post"><button name="action" value="confirm_moveout">{{ tr("Record move-out") }}</button></form>{% endif %}{% endif %}
+<form class="application" method="post"><label>{{ tr("Move-out date") }}<input type="date" name="moved_on" required></label>
+<label>{{ tr("Deposit held (US$)") }}<input type="number" name="deposit" step=".01" min="0" required></label>
+<label>{{ tr("Refund due (US$)") }}<input type="number" name="refund" step=".01" min="0" required></label>
+<label>{{ tr("Notes") }}<textarea name="notes"></textarea></label>
+<button name="action" value="moveout">{{ tr("Propose statement") }}</button></form>
+{% if refund %}<p>Refund recorded · US${{ money(refund.amount) }} · {{ refund.paid_on }} · {{ refund.reference }}</p>
+{% elif who.startswith('l:') and moveout and moveout.status == 'Recorded' %}
+<form class="application" method="post"><label>{{ tr("Refund paid on") }}<input type="date" name="paid_on" required></label>
+<label>{{ tr("Reference") }}<input name="reference"></label><button name="action" value="refund">{{ tr("Record refund paid") }}</button></form>{% endif %}
+<p class="muted">{{ tr("Refunds are recorded here. No money is transferred by this form.") }}</p></details>
+<a class="btn-outline" href="{{ url_for('suite_home') }}">{{ tr('Rental tools') }}</a>
+</div>{% endblock %}

@@ -6,14 +6,29 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 {% endblock %}
 {% block content %}
+  <script>
+    try {
+      const old = JSON.parse(localStorage.getItem('tanstar-recent') || '[]');
+      const id = {{ room.id|tojson }};
+      localStorage.setItem('tanstar-recent', JSON.stringify([id, ...old.filter(x => x !== id)].slice(0, 20)));
+    } catch (_) {}
+  </script>
   {% if just_posted %}
-    <div class="flash" style="max-width:640px;">Your listing is live — it'll show up on the map for renters browsing Gweru.</div>
+    <div class="flash" style="max-width:640px;">{{ tr("Your listing is live — it'll show up on the map for renters browsing Gweru.") }}</div>
   {% endif %}
   <div class="room-detail">
-    <div class="meta">{{ room.city }} · {{ room.type }}{% if room.verified %} · <span style="color:var(--brass-dark);">✓ Verified</span>{% endif %}</div>
+    <div class="meta">{{ room.city }} · {{ room.type }}{% if room.verified %} · <span style="color:var(--brass-dark);">{{ tr("✓ Verified") }}</span>{% endif %}</div>
     <h2>{{ room.title }}</h2>
 
-    {% if room.photo_url %}
+    {% if low_data %}
+      <p class="muted">{{ tr("Photos hidden in low-data mode.") }}</p>
+    {% elif photos %}
+      <div class="property-gallery">
+        {% for photo in photos %}
+          <a href="{{ photo.url }}" target="_blank" rel="noopener"><img src="{{ photo.url }}" alt="{{ room.title }} photo {{ loop.index }}" loading="{{ 'eager' if loop.first else 'lazy' }}"></a>
+        {% endfor %}
+      </div>
+    {% elif room.photo_url %}
       <img class="photo" src="{{ room.photo_url }}" alt="{{ room.title }}">
     {% else %}
       <div class="photo-placeholder">{{ room.title[0] }}</div>
@@ -23,42 +38,55 @@
     {% if room.landlord_name %}<div class="landlord">Listed by {{ room.landlord_name }}</div>{% endif %}
     <div class="landlord">{{ room.address }}, {{ room.city }}</div>
     <p class="desc">{{ room.description }}</p>
+    <a class="btn-outline" href="{{ url_for('room_insights',room_id=room.id) }}">Availability & similar prices</a>
+    {% set extra = listing_extra(room.id) %}
+    <p class="muted">Status · {{ extra.state }}</p>
+    {% if extra.whatsapp %}<a class="btn-outline sage" href="https://wa.me/{{ extra.whatsapp }}" target="_blank" rel="noopener">{{ tr("WhatsApp landlord") }}</a>{% endif %}
+    {% if extra.reviews %}
+      <h3>{{ tr("Renter reviews") }}</h3>
+      {% for review in extra.reviews %}<div class="proposal"><strong>{{ review.rating }}/5</strong><p>{{ review.body }}</p></div>{% endfor %}
+    {% endif %}
     <div class="badges">
       {% for s in room.safety %}{{ safety_badge(s) }}{% endfor %}
     </div>
 
+    {% if not low_data %}
     <div id="mini-map" class="mini-map"></div>
     <div id="mini-map-fallback" class="map-fallback" style="display:none;margin-bottom:16px;">
-      Map tiles couldn't load — the address above is still accurate.
+      {{ tr("Map tiles couldn't load — the address above is still accurate.") }}
     </div>
+    {% endif %}
 
     {% if errors %}
       <div class="errors">
-        {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+        {% for e in errors %}<div>{{ tr(e) }}</div>{% endfor %}
       </div>
     {% endif %}
 
+    {% if extra.state == "Available" %}
     <form class="application" method="post" action="{{ url_for('apply_to_room', room_id=room.id) }}">
-      <h3 style="font-size:17px;">Apply to rent this room</h3>
-      <label>Full name
+      <h3 style="font-size:17px;">{{ tr("Apply to rent this room") }}</h3>
+      <label>{{ tr("Full name") }}
         <input required name="name" value="{{ (form.name if form else profile.get('name','')) }}">
       </label>
-      <label>Email
+      <label>{{ tr("Email") }}
         <input required type="email" name="email" value="{{ (form.email if form else profile.get('email','')) }}">
       </label>
-      <label>Phone (optional)
+      <label>{{ tr("Phone (optional)") }}
         <input name="phone" value="{{ (form.phone if form else profile.get('phone','')) }}">
       </label>
-      <label>Preferred move-in date
+      <label>{{ tr("Preferred move-in date") }}
         <input required type="date" name="move_in" value="{{ form.move_in if form else '' }}">
       </label>
-      <label>Note to the landlord (optional)
+      <label>{{ tr("Note to the landlord (optional)") }}
         <textarea rows="3" name="message">{{ form.message if form else '' }}</textarea>
       </label>
-      <button type="submit">Send application</button>
+      <button type="submit">{{ tr("Send application") }}</button>
     </form>
+    {% else %}<p class="note-box">This property is currently {{ extra.state|lower }}.</p>{% endif %}
   </div>
 
+  {% if not low_data %}
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const lat = {{ room.lat }}, lng = {{ room.lng }};
@@ -78,4 +106,5 @@
       }
     });
   </script>
+  {% endif %}
 {% endblock %}

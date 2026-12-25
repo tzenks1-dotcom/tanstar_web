@@ -1,0 +1,6 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Landlord plans') }}</h1><div class="flow-panel">
+<p>{{ tr("Current plan ·") }} <strong>{{ plan.plan if plan else 'Free' }}</strong></p>
+{% if plan %}<p>Valid until {{ plan.until_date }}</p>{% endif %}
+<p>{{ tr("Free provides standard listings. Pro and Featured plans can be assigned by the platform operator after an agreed subscription payment.") }}</p>
+<a class="btn-outline" href="{{ url_for('support') }}">{{ tr("Enquire about a plan") }}</a></div></div>{% endblock %}

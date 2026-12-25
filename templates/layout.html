@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ suite_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}TanstarSafeHousing{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#176653">
+  <script>
+    window.TANSTAR_I18N = {{ translation_data|tojson }};
+    window.TANSTAR_IDENTITY = {{ has_market_identity|tojson }};
+    window.tsTr = text => window.TANSTAR_I18N[text] || text;
+  </script>
   {% block head %}{% endblock %}
 </head>
-<body>
-  <div id="offline-banner" class="offline-banner" style="display:none;">
-    You're offline — maps, address search, directions, and live offer updates won't work until
-    you reconnect. You can still fill in forms; use the "enter coordinates manually" option
-    where a map is required.
-  </div>
+<body class="{{ 'low-data' if low_data else '' }}">
+  <div id="offline-banner" class="offline-banner" style="display:none">{{ tr("You are offline. Maps and live updates may be unavailable.") }}</div>
   <header class="site">
-    <div class="top">
-      <span class="brand">Tanstar<span class="safe">Safe</span>Housing<span class="tag">Gweru</span></span>
-      <span class="account">
+    <div class="nav-shell">
+      <a class="wordmark" href="{{ url_for('browse') }}" aria-label="TanstarSafeHousing home">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 15 16 6l11 9v11H5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 26v-9h8v9" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+        <span>Tanstar<span class="brand-accent">Safe</span>Housing<small>{{ tr("Gweru rentals") }}</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="{{ 'active' if request.endpoint in ('browse','room_detail','map_view') else '' }}" href="{{ url_for('browse') }}">{{ tr('Explore') }}</a>
+        <a class="{{ 'active' if request.endpoint == 'request_a_room' else '' }}" href="{{ url_for('request_a_room') }}">{{ tr('Request a room') }}</a>
+        <a class="{{ 'active' if request.endpoint in ('my_applications','directions') else '' }}" href="{{ url_for('my_applications') }}">{{ tr('My activity') }}</a>
+        <a class="{{ 'active' if request.endpoint == 'nearby_requests' else '' }}" href="{{ url_for('nearby_requests') }}">{{ tr('Nearby requests') }}</a>
+      </nav>
+      <div class="nav-account">
+        <a class="nav-login" href="{{ url_for('suite_home') }}">{{ tr('Rental tools') }}</a>
+        <a class="nav-login" href="{{ url_for('market_workspace') }}">{{ tr('Workspace') }}</a>
+        <a class="nav-login" href="{{ url_for('notifications') }}">{{ tr('Alerts') }}{% if notice_count %} ({{ notice_count }}){% endif %}</a>
         {% if current_landlord %}
-          Landlord: {{ current_landlord.name }}
-          <form method="post" action="{{ url_for('landlord_logout') }}" style="display:inline;">
-            <button type="submit" class="link-btn">Log out</button>
-          </form>
+          <a class="nav-login" href="{{ url_for('dashboard') }}">{{ current_landlord.name }}</a>
+          <form method="post" action="{{ url_for('landlord_logout') }}"><button class="link-btn">{{ tr("Log out") }}</button></form>
         {% else %}
-          <a href="{{ url_for('landlord_login') }}">Landlord login</a>
+          <a class="nav-login" href="{{ url_for('landlord_login') }}">{{ tr('Landlord login') }}</a>
         {% endif %}
-      </span>
+        <a class="nav-primary" href="{{ url_for('list_a_room') }}">+ {{ tr('List a room') }}</a>
+      </div>
     </div>
-    <nav>
-      <a href="{{ url_for('request_a_room') }}" class="cta {{ 'active' if request.endpoint == 'request_a_room' else '' }}">Request a room</a>
-      <a href="{{ url_for('browse') }}" class="{{ 'active' if request.endpoint in ('browse','room_detail') else '' }}">Browse rooms</a>
-      <a href="{{ url_for('my_applications') }}" class="{{ 'active' if request.endpoint in ('my_applications','directions') else '' }}">My activity</a>
-      <span style="width:1px;background:var(--line);align-self:stretch;margin:6px 2px;"></span>
-      <a href="{{ url_for('nearby_requests') }}" class="{{ 'active' if request.endpoint in ('nearby_requests','make_offer') else '' }}">Nearby requests</a>
-      <a href="{{ url_for('list_a_room') }}" class="{{ 'active' if request.endpoint == 'list_a_room' else '' }}">+ List your room</a>
-      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint in ('dashboard','update_status','toggle_verified') else '' }}">Landlord dashboard</a>
-    </nav>
   </header>
-  <main class="{% block mainclass %}{% endblock %}">
-    {% block content %}{% endblock %}
-  </main>
-
+  <main class="{% block mainclass %}{% endblock %}">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>TanstarSafeHousing</span><span>{{ tr("Gweru rental marketplace") }}</span></footer>
   <script>
-    // Global offline/online banner — pages that need a map or socket connection
-    // degrade gracefully (manual coordinate entry, static fallbacks) rather than
-    // failing silently when this fires.
     function updateOnlineStatus() {
       document.getElementById('offline-banner').style.display = navigator.onLine ? 'none' : 'block';
     }
@@ -52,7 +52,15 @@
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
   </script>
-  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); installPrompt = e;
+      const button = document.getElementById('install-app');
+      if (button) { button.hidden = false; button.onclick = async () => { await installPrompt.prompt(); button.hidden = true; }; }
+    });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

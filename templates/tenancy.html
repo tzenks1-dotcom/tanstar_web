@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap">
+<div class="eyebrow dark-eyebrow">{{ tr("Tenancy workspace") }}</div>
+<p><a class="btn-outline sage" href="{{ url_for('rental_operations', aid=a.id) }}">{{ tr("Manage rent, maintenance & renewals") }}</a></p><h1>{{ a.room_title }}</h1>
+<p class="muted">Agreed price US${{ a.monthly_price }}/month · {{ record.state if record else 'Price agreed' }}</p>
+{% if error %}<div class="errors">{{ tr(error) }}</div>{% endif %}
+<div class="flow-panel"><h2>{{ tr("Rental terms") }}</h2>
+{% if terms %}
+<p><strong>Rent US${{ terms.rent }} · Deposit US${{ terms.deposit }}</strong></p>
+<p>Move-in {{ terms.move_in }}</p><p>{{ terms.terms }}</p>
+<p class="muted">{{ 'Confirmed by both parties' if terms.confirmed_by else 'Awaiting confirmation' }}</p>
+{% if not terms.confirmed_by and terms.proposed_by != who %}
+<form method="post"><button class="btn-outline sage" name="action" value="confirm">{{ tr("Confirm terms") }}</button></form>
+{% endif %}
+{% endif %}
+<form class="application" method="post">
+<label>{{ tr("Monthly rent (US$)") }}<input type="number" name="rent" min="1" required value="{{ terms.rent if terms else a.monthly_price }}"></label>
+<label>{{ tr("Deposit (US$)") }}<input type="number" name="deposit" min="0" required value="{{ terms.deposit if terms else 0 }}"></label>
+<label>{{ tr("Move-in date") }}<input type="date" name="move_in" required value="{{ terms.move_in if terms else '' }}"></label>
+<label>{{ tr("Additional terms") }}<textarea name="terms" rows="4">{{ terms.terms if terms else '' }}</textarea></label>
+<button name="action" value="terms">{{ tr("Propose terms") }}</button>
+</form>
+<p class="muted">{{ tr("This records the parties' agreed terms. Arrange any formal tenancy documentation separately.") }}</p>
+</div>
+{% if who.startswith('l:') and terms and terms.confirmed_by %}
+<div class="flow-panel"><h2>{{ tr("Occupancy") }}</h2>
+<form method="post"><button class="btn-outline" name="action" value="{{ 'end' if record and record.state == 'Occupied' else 'occupy' }}">{{ 'End tenancy' if record and record.state == 'Occupied' else 'Record move-in' }}</button></form></div>
+{% endif %}
+<div class="flow-panel"><h2>{{ tr("Rent receipts") }}</h2>
+{% for p in receipts %}<p>US${{ p.amount }} · {{ p.paid_on }} · {{ p.reference }}</p>{% else %}<p class="muted">{{ tr("No receipts recorded.") }}</p>{% endfor %}
+{% if who.startswith('l:') and record and record.state == 'Occupied' %}
+<form class="application" method="post">
+<label>{{ tr("Amount received (US$)") }}<input name="amount" type="number" min="1" required></label>
+<label>{{ tr("Payment date") }}<input name="paid_on" type="date" required></label>
+<label>{{ tr("Reference") }}<input name="reference"></label>
+<button name="action" value="receipt">{{ tr("Record receipt") }}</button>
+</form>{% endif %}
+</div>
+{% if record %}
+<div class="flow-panel"><h2>{{ tr("Review your experience") }}</h2>
+{% if other_review %}<p class="muted">Other party: {{ other_review.rating }}/5 · {{ other_review.body }}</p>{% endif %}
+<form class="application" method="post">
+<label>{{ tr("Rating") }}<select name="rating">{% for i in range(1,6) %}<option value="{{ i }}" {{ 'selected' if review and review.rating == i else '' }}>{{ i }} / 5</option>{% endfor %}</select></label>
+<label>{{ tr("Review") }}<textarea name="body" maxlength="1000" rows="3">{{ review.body if review else '' }}</textarea></label>
+<button name="action" value="review">{{ tr("Save review") }}</button>
+</form></div>
+{% endif %}
+</div>
+{% endblock %}

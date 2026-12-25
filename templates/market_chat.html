@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap">
+  <div class="eyebrow dark-eyebrow">{{ tr("Conversation") }}</div><h1>{{ row.room_title }}</h1>
+  <div class="flow-panel">
+    <div class="chat-feed" id="chat-feed" aria-live="polite">
+      {% for m in messages %}<div class="chat-bubble {{ 'mine' if m.sender == who else '' }}"><p>{{ m.body }}</p><small>{{ m.created_at }}</small></div>
+      {% else %}<p class="muted">{{ tr("Start the conversation.") }}</p>{% endfor %}
+    </div>
+    <form class="application" method="post">
+      <label>{{ tr("Message") }}<textarea name="body" required maxlength="2000" rows="3"></textarea></label>
+      <button>{{ tr("Send message") }}</button>
+    </form>
+    {% if whatsapp %}<p><a class="btn-outline sage" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ tr("Contact on WhatsApp ↗") }}</a></p>{% endif %}
+  </div>
+  <a class="btn-outline" href="{{ url_for('market_workspace') }}">{{ tr("Workspace") }}</a>
+</div>
+<script>
+(() => {
+  const feed = document.getElementById('chat-feed');
+  let signature = '';
+  const endpoint = {{ url_for('chat_messages', kind=kind, item_id=item_id)|tojson }};
+  setInterval(async () => {
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) return;
+      const data = await res.json();
+      const next = JSON.stringify(data);
+      if (next === signature) return;
+      const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+      signature = next;
+      feed.replaceChildren();
+      data.forEach(m => {
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble' + (m.mine ? ' mine' : '');
+        const text = document.createElement('p'); text.textContent = m.body;
+        const time = document.createElement('small'); time.textContent = m.time;
+        bubble.append(text, time); feed.append(bubble);
+      });
+      if (!data.length) feed.textContent = 'Start the conversation.';
+      if (nearBottom) feed.scrollTop = feed.scrollHeight;
+    } catch (_) {}
+  }, 4000);
+})();
+</script>
+{% endblock %}

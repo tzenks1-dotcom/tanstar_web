@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block title %}Rental negotiation — TanstarSafeHousing{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap">
+  <div class="eyebrow dark-eyebrow">Rental negotiation · {{ actor }}</div>
+  <h1>{{ offer.room_title }}</h1>
+  <p class="muted">{{ offer.city }} · Request from {{ offer.renter_name }} · Move-in {{ offer.move_in }}</p>
+  <div class="flow-panel">
+    <div class="eyebrow dark-eyebrow">{{ tr("Renter's budget") }}</div>
+    <div class="flow-price">US${{ offer.budget }} <small>{{ tr("/ month") }}</small></div>
+  </div>
+  {% if error %}<div class="errors">{{ tr(error) }}</div>{% endif %}
+  <div class="flow-panel">
+    <h2>{{ tr("Offer conversation") }}</h2>
+    <div class="proposal">
+      <strong>{{ tr("Landlord · Initial offer") }}</strong>
+      <div class="flow-price">US${{ offer.price }} <small>{{ tr("/ month") }}</small></div>
+      {% if offer.message %}<p>{{ offer.message }}</p>{% endif %}
+    </div>
+    {% for p in proposals %}
+      <div class="proposal">
+        <strong>{{ p.actor|capitalize }} · Counter-offer</strong>
+        <div class="flow-price">US${{ p.price }} <small>{{ tr("/ month") }}</small></div>
+        {% if p.message %}<p>{{ p.message }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    {% if agreement %}
+      <div class="flash">Price agreed at US${{ agreement.monthly_price }} per month. Arrange a viewing below.</div>
+    {% elif can_respond %}
+      <form class="application" method="post">
+        <button type="submit" name="action" value="accept">Accept US${{ latest.price }} / month</button>
+      </form>
+      <form class="application" method="post">
+        <h3>{{ tr("Send a counter-offer") }}</h3>
+        <label>{{ tr("Monthly rent (US$)") }}<input required type="number" min="1" max="1000000" name="price"></label>
+        <label>{{ tr("Message") }}<textarea name="message" rows="3" placeholder="Add any terms or questions"></textarea></label>
+        <button type="submit" name="action" value="counter">{{ tr("Send counter-offer") }}</button>
+      </form>
+    {% elif open_thread %}
+      <p class="muted">{{ tr("Waiting for the other party to respond to the latest offer.") }}</p>
+    {% else %}
+      <p class="muted">This offer is {{ offer.status|lower }}.</p>
+    {% endif %}
+  </div>
+  <p><a class="btn-outline sage" href="{{ url_for('market_chat', kind='offer', item_id=offer.id) }}">{{ tr("Open live chat") }}</a></p>
+  {% if agreement %}
+    <p><a class="btn-outline" href="{{ url_for('tenancy', agreement_id=agreement.id) }}">{{ tr("Tenancy terms, receipts & reviews") }}</a></p>
+    <div class="flow-panel">
+      <h2>{{ tr("Viewing appointment") }}</h2>
+      {% if agreement.viewing_at %}
+        <p>{{ tr(agreement.status) }} · {{ agreement.viewing_at|replace('T',' at ') }}</p>
+      {% endif %}
+      {% if agreement.status == 'Viewing proposed' and agreement.viewing_by != actor %}
+        <form class="application" method="post" action="{{ url_for('viewing', offer_id=offer.id) }}">
+          <button name="action" value="confirm">{{ tr("Confirm viewing time") }}</button>
+        </form>
+      {% endif %}
+      <form class="application" method="post" action="{{ url_for('viewing', offer_id=offer.id) }}">
+        <label>{{ tr("Suggest a viewing time (local time)") }}
+          <input type="datetime-local" name="viewing_at" required>
+        </label>
+        <button name="action" value="propose">{{ tr("Suggest time") }}</button>
+      </form>
+      <p class="muted">{{ tr("A viewing and price agreement do not create a tenancy contract.") }}</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

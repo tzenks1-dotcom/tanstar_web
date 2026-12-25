@@ -5,27 +5,31 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 {% endblock %}
 {% block content %}
+  {% if low_data and request.args.get('map') != '1' %}
+    <div class="content-pad"><p>{{ tr("Map hidden in low-data mode.") }}</p>
+    <a class="btn-outline" href="?map=1">{{ tr("Load map") }}</a>
+    <a class="btn-outline" href="{{ url_for('browse') }}">{{ tr("Explore listings") }}</a></div>
+  {% else %}
   <div class="map-screen">
     <div class="map-listpanel" id="list-panel">
-      <p class="muted" style="margin-bottom:14px;">Open requests from renters — offer one of your
-        listings at their budget, or counter with your own price. New requests appear here
-        automatically.</p>
+      <p class="muted" style="margin-bottom:14px;">{{ tr("Open requests from renters — offer one of your listings at their budget, or counter with your own price. New requests appear here automatically.") }}</p>
       {% if request.args.get('sent') == '1' %}
-        <div class="flash">Offer sent — the renter will see it next time they check their requests.</div>
+        <div class="flash">{{ tr("Offer sent — the renter will see it next time they check their requests.") }}</div>
       {% endif %}
-      <p class="muted" id="list-empty" style="display:none;">No open requests right now — check back soon.</p>
+      <p class="muted" id="list-empty" style="display:none;">{{ tr("No open requests right now — check back soon.") }}</p>
       <div id="card-list"></div>
     </div>
     <div style="flex:1 1 auto; position:relative;">
       <div class="tile-error-banner" id="tile-error-banner" style="margin-top:14px;">
-        Map tiles are struggling to load — check your connection. The list still works below.
+        {{ tr("Map tiles are struggling to load — check your connection. The list still works below.") }}
       </div>
       <div id="map"></div>
-      <button type="button" class="map-toggle-btn" id="map-toggle-btn">View list</button>
+      <button type="button" class="map-toggle-btn" id="map-toggle-btn">{{ tr("View list") }}</button>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  {% if not low_data %}<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>{% endif %}
   <script>
     const map = L.map('map', { zoomControl: true }).setView([-19.4500, 29.8167], 13); // centered on Gweru
     const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -116,9 +120,10 @@
     // Real-time: a brand-new request (or one just getting matched by someone
     // else) pushes straight to every landlord watching this map, the same way
     // a new ride request appears instantly on a driver's screen.
-    const socket = io();
+    const socket = typeof io === "function" ? io() : {on() {}, emit() {}};
     socket.on('connect', () => socket.emit('join_landlords'));
     socket.on('new_request', () => loadRequests());
     socket.on('request_matched', () => loadRequests());
   </script>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Negotiations — TanstarSafeHousing{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap">
+  <div class="eyebrow dark-eyebrow">{{ tr("Landlord workspace") }}</div>
+  <h1>{{ tr("Rental negotiations") }}</h1>
+  <p class="muted">{{ tr("Track offers, counter-offers and viewing appointments.") }}</p>
+  <div class="flow-panel">
+    {% for o in offers %}
+      <div class="app-row">
+        <div><strong>{{ o.room_title }}</strong><div class="sub">{{ o.renter_name }} · {{ o.agreement_status or o.status }}</div></div>
+        <a class="btn-outline" href="{{ url_for('negotiation', offer_id=o.id) }}">{{ tr("Open conversation →") }}</a>
+      </div>
+    {% else %}
+      <p class="muted">{{ tr("You haven't sent any offers yet.") }}</p>
+    {% endfor %}
+  </div>
+  <a class="btn-outline" href="{{ url_for('nearby_requests') }}">{{ tr("Browse renter requests →") }}</a>
+</div>
+{% endblock %}

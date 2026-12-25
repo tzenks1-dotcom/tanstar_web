@@ -1,0 +1,10 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Compare properties') }}</h1>
+{% if rooms %}<div class="compare-grid">{% for r in rooms %}<div class="flow-panel"><h2>{{ r.title }}</h2><p>{{ r.city }}</p>
+<p class="flow-price">US${{ r.price }}/mo</p><p>{{ r.type }} · {{ r.size_sqft }} sqft</p>
+<p>{{ 'Furnished' if r.furnished else 'Furnishing not listed' }}</p>
+<p>{{ 'Water listed' if r.water else 'Water not listed' }}</p><p>{{ 'Electricity listed' if r.electricity else 'Electricity not listed' }}</p>
+<p>{{ 'Student accommodation' if r.student else 'General accommodation' }}</p>
+<a class="btn-outline" href="{{ url_for('room_detail',room_id=r.id) }}">{{ tr("View property") }}</a></div>{% endfor %}</div>
+{% else %}<p>{{ tr("Choose up to four properties using Compare on the Explore page.") }}</p>{% endif %}
+<a class="btn-outline" href="{{ url_for('browse') }}">{{ tr("Explore") }}</a></div>{% endblock %}

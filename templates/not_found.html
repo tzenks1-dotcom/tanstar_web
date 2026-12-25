@@ -3,5 +3,5 @@
 {% block mainclass %}content-pad{% endblock %}
 {% block content %}
   <h2>That {{ kind }} doesn't exist</h2>
-  <p class="muted">It may have been removed. <a href="{{ url_for('browse') }}">Back to browsing</a>.</p>
+  <p class="muted">{{ tr("It may have been removed.") }} <a href="{{ url_for('browse') }}">{{ tr("Back to browsing") }}</a>.</p>
 {% endblock %}

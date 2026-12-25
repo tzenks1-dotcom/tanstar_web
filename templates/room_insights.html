@@ -1,0 +1,20 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap growth"><h1>{{ room.title }}</h1>
+<section class="flow-panel"><h2>Planned availability</h2>
+<div class="workspace-actions">
+<a class="btn-outline" href="{{ url_for('room_insights',room_id=room.id,month=calendar.previous) }}">Previous month</a>
+<strong>{{ calendar.label }}</strong>
+<a class="btn-outline" href="{{ url_for('room_insights',room_id=room.id,month=calendar.following) }}">Next month</a></div>
+<div class="rental-calendar">
+{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div class="calendar-heading">{{ d }}</div>{% endfor %}
+{% for week in calendar.weeks %}{% for day in week %}<div class="calendar-day">
+{% if day %}<strong>{{ day.day }}</strong>{% if day.available %}<div class="calendar-available">Available</div>{% endif %}{% endif %}
+</div>{% endfor %}{% endfor %}</div>
+{% for w in windows %}<p>{{ w.start_on }} – {{ w.end_on }}</p>
+{% else %}<p>Contact the landlord for available dates.</p>{% endfor %}</section>
+<section class="flow-panel"><h2>Similar rentals</h2>
+<p>Same city and room type. Prices are asking rents.</p>
+{% if mid is not none %}<p>Median of up to eight closest-priced listings · US${{ '%.2f'|format(mid) }}/month</p>{% endif %}
+{% for r in comparable %}<p><a href="{{ url_for('room_detail',room_id=r.id) }}">{{ r.title }}</a> · US${{ r.price }}/month</p>
+{% else %}<p>No comparable listings yet.</p>{% endfor %}</section>
+<a class="btn-outline" href="{{ url_for('room_detail',room_id=room.id) }}">Back to property</a></div>{% endblock %}

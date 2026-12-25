@@ -6,14 +6,14 @@
 {% endblock %}
 {% block content %}
   <div class="directions-screen">
-    <div id="dir-status">Finding your location…</div>
+    <div id="dir-status">{{ tr("Finding your location…") }}</div>
     <div id="dir-map"></div>
     <div class="directions-panel">
       <div>
-        <div class="stat" id="dist-stat">—<small>distance</small></div>
+        <div class="stat" id="dist-stat">—<small>{{ tr("distance") }}</small></div>
       </div>
       <div>
-        <div class="stat" id="time-stat">—<small>est. drive time</small></div>
+        <div class="stat" id="time-stat">—<small>{{ tr("est. drive time") }}</small></div>
       </div>
       <div class="dest">
         <strong>{{ app.room_title }}</strong><br>
@@ -21,7 +21,7 @@
       </div>
       <a class="btn-outline brass" id="gmaps-link"
          href="https://www.google.com/maps/dir/?api=1&destination={{ app.room_lat }},{{ app.room_lng }}"
-         target="_blank" rel="noopener">Open in Google Maps</a>
+         target="_blank" rel="noopener">{{ tr("Open in Google Maps") }}</a>
     </div>
   </div>
 

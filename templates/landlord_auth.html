@@ -8,45 +8,43 @@
       {% if mode == 'register' %}
         Needed to list rooms, respond to nearby requests, and manage your dashboard.
       {% else %}
-        New here? <a href="{{ url_for('landlord_register', next=request.args.get('next')) }}">Create an account</a> instead.
+        New here? <a href="{{ url_for('landlord_register', next=request.args.get('next')) }}">{{ tr("Create an account") }}</a> instead.
       {% endif %}
     </p>
 
     {% if errors %}
       <div class="errors">
-        {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+        {% for e in errors %}<div>{{ tr(e) }}</div>{% endfor %}
       </div>
     {% endif %}
 
     {% if mode == 'register' %}
       <form class="application" method="post" action="{{ url_for('landlord_register', next=request.args.get('next')) }}" style="border-top:none;padding-top:0;">
-        <label>Your name
+        <label>{{ tr("Your name") }}
           <input required name="name" value="{{ form.name if form else '' }}">
         </label>
-        <label>Email
+        <label>{{ tr("Email") }}
           <input required type="email" name="email" value="{{ form.email if form else '' }}">
         </label>
-        <label>Password
+        <label>{{ tr("Password") }}
           <input required type="password" name="password" minlength="6">
         </label>
-        <label>Confirm password
+        <label>{{ tr("Confirm password") }}
           <input required type="password" name="confirm" minlength="6">
         </label>
-        <button type="submit">Create account</button>
+        <button type="submit">{{ tr("Create account") }}</button>
       </form>
     {% else %}
       <form class="application" method="post" action="{{ url_for('landlord_login', next=request.args.get('next')) }}" style="border-top:none;padding-top:0;">
-        <label>Email
+        <label>{{ tr("Email") }}
           <input required type="email" name="email" value="{{ form.email if form else '' }}">
         </label>
-        <label>Password
+        <label>{{ tr("Password") }}
           <input required type="password" name="password">
         </label>
-        <button type="submit">Log in</button>
+        <button type="submit">{{ tr("Log in") }}</button>
       </form>
-      <p class="muted" style="font-size:12.5px;margin-top:14px;">
-        Demo account: demo@tanstarsafehousing.co.zw / demo1234 — already owns the seeded listings.
-      </p>
+      
     {% endif %}
   </div>
 {% endblock %}

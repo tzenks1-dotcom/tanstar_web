@@ -1,0 +1,7 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ ticket.subject }}</h1><div class="flow-panel">
+<p>{{ ticket.kind }} · {{ ticket.status }}</p><p>{{ ticket.body }}</p>
+{% for r in replies %}<div class="proposal"><small>{{ r.created_at }}</small><p>{{ r.body }}</p></div>{% endfor %}
+<form class="application" method="post"><label>{{ tr("Reply") }}<textarea name="body"></textarea></label>
+{% if is_admin %}<label><input type="checkbox" name="close" value="1"> {{ tr("Close ticket") }}</label>{% endif %}<button>{{ tr("Save reply") }}</button></form>
+</div></div>{% endblock %}

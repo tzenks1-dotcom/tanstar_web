@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap"><h1>{{ tr("Notifications") }}</h1>
+<form method="post" action="{{ url_for('read_notifications') }}"><button class="btn-outline">{{ tr("Mark all read") }}</button></form>
+<div class="flow-panel">
+{% for n in notices %}
+  <a class="app-row notice-row {{ 'unread' if not n.is_read else '' }}" href="{{ n.link }}"><strong>{{ n.title }}</strong><small>{{ n.created_at }}</small></a>
+{% else %}<p class="muted">{{ tr("No notifications yet. Submit a request or sign in as a landlord to receive updates.") }}</p>{% endfor %}
+</div></div>
+{% endblock %}

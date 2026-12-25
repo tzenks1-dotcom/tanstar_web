@@ -1,0 +1,11 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap growth"><h1>{{ room.title }}</h1>
+<section class="flow-panel"><h2>Availability dates</h2>
+<p>Publish planned vacancy ranges for renters to see.</p>
+<form class="application" method="post">
+<label>From<input type="date" name="start_on" required></label>
+<label>Until<input type="date" name="end_on" required></label><button>Add date range</button></form>
+{% for w in windows %}<div class="app-row"><span>{{ w.start_on }} – {{ w.end_on }}</span>
+<form method="post"><button name="remove" value="{{ w.id }}">Remove</button></form></div>
+{% else %}<p>No dates published.</p>{% endfor %}</section>
+<a class="btn-outline" href="{{ url_for('rental_centre') }}">Rental centre</a></div>{% endblock %}

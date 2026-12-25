@@ -1,0 +1,19 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Platform administration') }}</h1>
+<div class="flow-panel"><h2>{{ tr("Recorded platform revenue") }}</h2><p class="flow-price">US${{ revenue }}</p>
+{% for m in monthly %}<p>{{ m.month }} · US${{ money(m.total) }}</p>{% endfor %}
+<form class="application" method="post"><label>{{ tr("Landlord") }}<select name="landlord_id">{% for l in landlords %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></label>
+<label>{{ tr("Amount (US$)") }}<input name="amount" type="number" step=".01" min=".01" required></label>
+<label>{{ tr("Paid date") }}<input name="paid_on" type="date" required></label><label>{{ tr("Reference") }}<input name="reference"></label>
+<button name="action" value="revenue">{{ tr("Record platform receipt") }}</button></form></div>
+<div class="flow-panel"><h2>{{ tr("Subscription plans") }}</h2><form class="application" method="post">
+<label>{{ tr("Landlord") }}<select name="landlord_id">{% for l in landlords %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></label>
+<label>{{ tr("Plan") }}<select name="plan"><option value="Free">{{ tr("Free") }}</option><option value="Pro">{{ tr("Pro") }}</option><option value="Featured">{{ tr("Featured") }}</option></select></label>
+<label>{{ tr("Valid until") }}<input type="date" name="until" required></label><button name="action" value="plan">{{ tr("Assign plan") }}</button></form></div>
+<div class="flow-panel"><h2>{{ tr("Property moderation") }}</h2>
+{% for r in rooms %}<div class="app-row"><div><strong>{{ r.title }}</strong><div class="sub">{{ r.moderation }} · Featured until {{ r.featured_until or '—' }}</div></div>
+<form method="post"><input type="hidden" name="room_id" value="{{ r.id }}"><button name="action" value="moderate" onclick="this.form.state.value='{{ 'Hidden' if r.moderation == 'Published' else 'Published' }}'">{{ 'Hide' if r.moderation == 'Published' else 'Publish' }}</button><input type="hidden" name="state"></form>
+<form method="post"><input type="hidden" name="room_id" value="{{ r.id }}"><input type="date" name="until" required><button name="action" value="feature">{{ tr("Feature until") }}</button></form></div>
+{% endfor %}</div>
+<div class="flow-panel"><h2>{{ tr('Support & disputes') }}</h2>{% for t in tickets %}<p><a href="{{ url_for('ticket',tid=t.id) }}">{{ t.subject }}</a> · {{ t.kind }} · {{ tr(t.status) }}</p>{% else %}<p>{{ tr("No tickets.") }}</p>{% endfor %}</div>
+</div>{% endblock %}

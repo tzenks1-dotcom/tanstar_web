@@ -1,0 +1,18 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap"><h1>{{ tr('Preferences') }}</h1>
+<div class="flow-panel">{% if error %}<p class="errors">{{ tr(error) }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="application">
+<label>{{ tr("Language") }}<select name="language">
+{% for code,label in [('en','English'),('sn','Shona'),('nd','Ndebele')] %}
+<option value="{{ code }}" {{ 'selected' if suite_language == code else '' }}>{{ label }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="low_data" {{ 'checked' if low_data else '' }}> {{ tr("Low-data mode") }}</label>
+{% if who %}
+{% if pref and pref.avatar %}<img class="profile-avatar" src="{{ url_for('property_photo',filename=pref.avatar) }}" alt="{{ tr("Profile picture") }}">{% endif %}
+<label>{{ tr("Profile picture") }}<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+<label>{{ tr("SMS phone number") }}<input name="phone" type="tel" value="{{ pref.phone if pref else '' }}"></label>
+<label><input type="checkbox" name="sms" {{ 'checked' if pref and pref.sms_opt_in else '' }}> {{ tr("Request SMS notifications") }}</label>
+<p class="muted">{{ tr("SMS requests are queued for a connected messaging service.") }}</p>
+{% else %}<p class="muted">{{ tr("Submit a rental request or sign in as a landlord to save a profile picture and notification preferences.") }}</p>{% endif %}
+<button>{{ tr('Save preferences') }}</button></form>
+<p><button type="button" id="install-app" class="btn-outline" hidden>{{ tr("Install app") }}</button></p>
+</div></div>{% endblock %}

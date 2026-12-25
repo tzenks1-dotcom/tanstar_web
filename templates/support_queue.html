@@ -1,0 +1,8 @@
+{% extends "layout.html" %}{% block mainclass %}content-pad{% endblock %}
+{% block content %}<div class="flow-wrap growth"><h1>Support queue</h1>
+<div class="workspace-actions">{% for s in ['Open','Closed','All'] %}<a class="btn-outline" href="{{ url_for('support_queue',status=s) }}">{{ s }}</a>{% endfor %}</div>
+<section class="flow-panel"><h2>{{ state }} tickets</h2>
+{% for t in tickets %}<div class="app-row"><div><strong>{{ t.subject }}</strong><div class="sub">{{ t.kind }} · {{ t.status }} · {{ t.created_at }}</div></div>
+<a class="btn-outline" href="{{ url_for('ticket',tid=t.id) }}">Open ticket</a></div>
+{% else %}<p>No tickets in this view.</p>{% endfor %}</section>
+<a class="btn-outline" href="{{ url_for('rental_centre') }}">Rental centre</a></div>{% endblock %}

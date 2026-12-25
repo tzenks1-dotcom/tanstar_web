@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap"><h1>{{ tr("WhatsApp contact") }}</h1>
+<div class="flow-panel">
+{% if error %}<p class="errors">{{ tr(error) }}</p>{% endif %}
+<form class="application" method="post">
+<label>{{ tr("Public WhatsApp number") }}<input name="phone" type="tel" value="{{ phone }}" placeholder="+263 77…"></label>
+<p class="muted">{{ tr("This number appears on your property pages. Leave it blank to hide the contact button.") }}</p>
+<button>{{ tr("Save contact") }}</button>
+</form></div></div>
+{% endblock %}
